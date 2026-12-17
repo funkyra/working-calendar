@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff7fa">
+  <meta name="description" content="Календарь смен команды.">
+  <title>Смена · Календарь команды</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="loading" class="loading" role="status">Загружаем календарь…</div>
+  <section id="login-view" class="login-layout" hidden aria-labelledby="login-title">
+    <div class="login-card">
+      <div class="brand"><span class="brand-icon"><svg aria-hidden="true"><use href="/icons.svg#calendar"></use></svg></span><strong>Смена<span>.</span></strong></div>
+      <h1 id="login-title">Вход в календарь</h1>
+      <p class="muted">Откройте расписание своей команды.</p>
+      <div class="login-switch" aria-label="Способ входа">
+        <button type="button" class="selected" id="password-tab" aria-pressed="true">Логин и пароль</button>
+        <button type="button" id="telegram-tab" aria-pressed="false">Через Telegram</button>
+      </div>
+      <form id="password-form" class="form-stack">
+        <label>Логин<input name="login" autocomplete="username" maxlength="100" placeholder="Ваш ник" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Ваш пароль" required></label>
+        <button type="submit" class="primary">Войти</button>
+      </form>
+      <form id="telegram-form" class="form-stack" hidden>
+        <p class="muted">Отправьте боту команду <strong>/login</strong> и вставьте полученный код.</p>
+        <a id="open-bot" class="secondary telegram-link" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <svg aria-hidden="true"><use href="/icons.svg#telegram"></use></svg> Открыть бота
+        </a>
+        <label>Код из Telegram<input name="code" autocomplete="one-time-code" maxlength="100" spellcheck="false" required></label>
+        <button type="submit" class="primary">Войти</button>
+      </form>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <div id="dashboard" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon"><svg aria-hidden="true"><use href="/icons.svg#calendar"></use></svg></span><div><strong>Смена<span>.</span></strong><small>Календарь команды</small></div></div>
+      <nav aria-label="Основное меню">
+        <button type="button" id="nav-calendar" aria-label="Календарь" class="nav-button active" aria-pressed="true"><svg aria-hidden="true"><use href="/icons.svg#calendar"></use></svg><span>Календарь</span></button>
+        <button type="button" id="nav-mine" aria-label="Мои смены" class="nav-button" aria-pressed="false"><svg aria-hidden="true"><use href="/icons.svg#user"></use></svg><span>Мои смены</span></button>
+        <button type="button" id="nav-settings" aria-label="Настройки" class="nav-button"><svg aria-hidden="true"><use href="/icons.svg#settings"></use></svg><span>Настройки</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <a id="sidebar-bot" class="nav-button" href="#" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="/icons.svg#telegram"></use></svg><span>Telegram-бот</span></a>
+        <button type="button" id="side-profile" class="side-profile" aria-label="Настройки профиля"><span class="avatar" id="profile-avatar"></span><span class="profile-text"><strong id="profile-name"></strong><small id="profile-login"></small></span><svg aria-hidden="true"><use href="/icons.svg#right"></use></svg></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="crumb"><svg aria-hidden="true"><use href="/icons.svg#calendar"></use></svg><span>Календарь смен</span></div>
+        <span id="demo-label" class="demo-label" hidden><span></span> Демо-режим</span>
+      </header>
+      <main class="content">
+        <section class="banner" aria-labelledby="dashboard-title">
+          <div class="banner-copy">
+            <h1 id="dashboard-title">График смен</h1>
+            <p>Планируйте смены и следите за расписанием команды.</p>
+          </div>
+          <div class="banner-art" aria-hidden="true"><span class="art-orbit orbit-outer"></span><span class="art-orbit orbit-inner"></span><span class="art-sparkle"></span><span class="art-sparkle second"></span><span class="art-calendar"><svg><use href="/icons.svg#calendar"></use></svg></span><span class="art-check"><svg><use href="/icons.svg#check"></use></svg></span></div>
+          <button type="button" id="new-shift" class="primary"><svg aria-hidden="true"><use href="/icons.svg#plus"></use></svg> Назначить смену</button>
+        </section>
+
+        <div class="layout">
+          <section class="card calendar" aria-labelledby="month">
+            <div class="calendar-toolbar">
+              <h2 id="month" aria-live="polite"></h2>
+              <div class="calendar-controls">
+                <button type="button" class="secondary today-button" id="jump-today">Сегодня</button>
+                <div class="month-arrows">
+                  <button type="button" class="icon-button" id="previous" aria-label="Предыдущий месяц"><svg aria-hidden="true"><use href="/icons.svg#left"></use></svg></button>
+                  <button type="button" class="icon-button" id="next" aria-label="Следующий месяц"><svg aria-hidden="true"><use href="/icons.svg#right"></use></svg></button>
+                </div>
+              </div>
+            </div>
+            <div class="weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+            <div id="days" class="days"></div>
+            <div class="calendar-footer"><svg aria-hidden="true"><use href="/icons.svg#info"></use></svg> Нажмите на день, чтобы отредактировать смены</div>
+          </section>
+
+          <aside class="panels" aria-label="Фильтр и обозначения">
+            <section class="card team" aria-labelledby="team-title">
+              <h2 id="team-title"><span class="panel-icon"><svg aria-hidden="true"><use href="/icons.svg#users"></use></svg></span> Команда</h2>
+              <p>Выберите участника, чтобы подсветить его смены.</p>
+              <div id="team-list" class="team-list"></div>
+            </section>
+            <section class="card legend" aria-labelledby="legend-title">
+              <h2 id="legend-title">Обозначения</h2>
+              <div><span class="legend-icon sun"><svg aria-hidden="true"><use href="/icons.svg#sun"></use></svg></span><span>Первая смена</span></div>
+              <div><span class="legend-icon moon"><svg aria-hidden="true"><use href="/icons.svg#moon"></use></svg></span><span>Вторая смена</span></div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="day-dialog" aria-labelledby="day-title">
+    <form id="day-form" class="form-stack">
+      <header class="dialog-header"><h2 id="day-title">Назначить смену</h2><button type="button" class="icon-button close-dialog" aria-label="Закрыть"><svg aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
+      <label id="date-label">Дата<input type="date" name="date" min="1900-01-01" max="9999-12-31" required></label>
+      <div class="form-shift"><label><span><svg aria-hidden="true"><use href="/icons.svg#sun"></use></svg> Первая смена</span><select name="first"></select></label><button type="button" class="secondary select-me" data-shift="first">Поставить себя</button></div>
+      <div class="form-shift"><label><span><svg aria-hidden="true"><use href="/icons.svg#moon"></use></svg> Вторая смена</span><select name="second"></select></label><button type="button" class="secondary select-me" data-shift="second">Поставить себя</button></div>
+      <p id="day-error" class="error" role="alert" hidden></p>
+      <div class="form-actions"><button type="button" class="secondary close-dialog">Отмена</button><button type="submit" class="primary">Сохранить</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form" class="form-stack">
+      <header class="dialog-header"><h2 id="profile-title">Настройки профиля</h2><button type="button" class="icon-button close-dialog" aria-label="Закрыть"><svg aria-hidden="true"><use href="/icons.svg#x"></use></svg></button></header>
+      <div class="color-preview"><span id="color-avatar" class="avatar"></span><div><strong id="color-name"></strong><small id="color-login"></small></div></div>
+      <label>Отображаемое имя<input name="displayName" required></label>
+      <label class="color-label">Цвет в календаре<input type="color" name="color" value="#cf4d86"></label>
+      <div id="color-presets" class="color-presets" aria-label="Готовые цвета"></div>
+      <p id="profile-error" class="error" role="alert" hidden></p>
+      <div class="form-actions"><button type="button" class="text-button" id="logout"><svg aria-hidden="true"><use href="/icons.svg#logout"></use></svg> Выйти</button><button type="submit" class="primary">Сохранить</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden><svg aria-hidden="true"><use href="/icons.svg#check"></use></svg><span></span></div>
+</body>
+</html>
